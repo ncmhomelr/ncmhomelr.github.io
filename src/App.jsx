@@ -6,6 +6,7 @@ import { useCatalog } from './hooks/useCatalog'
 import Header from './components/Header'
 import ToastContainer from './components/ToastContainer'
 import Catalog from './components/Catalog'
+import ProductDetail from './components/ProductDetail'
 import MobileCartBar from './components/MobileCartBar'
 import CartDrawer from './components/CartDrawer'
 import CheckoutModal from './components/CheckoutModal'
@@ -26,6 +27,10 @@ export default function App() {
   // Modales
   const [isCartOpen, setIsCartOpen] = useState(false)
   const [showCheckoutModal, setShowCheckoutModal] = useState(false)
+
+  // producto seleccionado
+  const [selectedProductId, setSelectedProductId] = useState(null)
+  const selectedProduct = catalog.products.find((p) => p.id === selectedProductId)
 
 
   // Formulario de checkout
@@ -84,12 +89,22 @@ export default function App() {
         totalCartItems={cart.totalCartItems}
       />
 
+      {selectedProduct && (
+        <ProductDetail
+          product={selectedProduct}
+          quantityInCart={cart.getCartQuantity(selectedProduct.id)}
+          onAdd={cart.addToCart}
+          onClose={() => setSelectedProductId(null)}
+        />
+      )}
+
       <ToastContainer toasts={toasts} onClose={removeToast} />
 
       <Catalog
         products={filteredProducts}
         getCartQuantity={cart.getCartQuantity}
         onAddToCart={cart.addToCart}
+        onSelectProduct={(p) => setSelectedProductId(p.id)}
         onClearFilters={clearFilters}
       />
 

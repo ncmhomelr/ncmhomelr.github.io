@@ -1,6 +1,6 @@
 import ProductCard from './ProductCard'
 
-export default function Catalog({ products, getCartQuantity, onAddToCart, onClearFilters }) {
+export default function Catalog({ products, getCartQuantity, onAddToCart, onSelectProduct, onClearFilters }) {
   return (
     <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
 
@@ -25,6 +25,7 @@ export default function Catalog({ products, getCartQuantity, onAddToCart, onClea
               product={product}
               quantityInCart={getCartQuantity(product.id)}
               onAdd={onAddToCart}
+              onSelect={onSelectProduct}
             />
           ))}
         </div>

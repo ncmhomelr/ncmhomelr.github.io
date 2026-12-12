@@ -1,12 +1,7 @@
-import { useEffect, useState } from 'react'
 import { formatCurrency } from '../lib/format'
+import { useProductGallery } from '../hooks/useProductGallery'
 
-const PLACEHOLDER =
-  'https://placehold.co/400x480/EAE4DC/A89078?text=Producto'
-const PLACEHOLDER_ERROR =
-  'https://placehold.co/400x480/EAE4DC/A89078?text=Sin+imagen'
-
-function StockBadge({ stock }) {
+export function StockBadge({ stock }) {
   if (stock === 0) {
     return (
       <span className="text-[10px] font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400 bg-stone-100 dark:bg-stone-800 px-2 py-0.5">
@@ -26,38 +21,13 @@ function StockBadge({ stock }) {
   return null
 }
 
-export default function ProductCard({ product, quantityInCart, onAdd }) {
-  const imagenesAdicionales = [...(product.producto_imagenes || [])]
-    .sort((a, b) => a.posicion - b.posicion)
-    .map(imagen => imagen.nombre_archivo)
-    .filter(Boolean)
+export default function ProductCard({ product, quantityInCart, onAdd, onSelect }) {
+  const { names, index, src, go, onError } = useProductGallery(product)
 
-  // imagen_url es la principal; producto_imagenes contiene las adicionales.
-  const nombresImagenes = [
-    product.imagen_url,
-    ...imagenesAdicionales,
-  ].filter(Boolean)
-
-  const [indiceImagen, setIndiceImagen] = useState(0)
-  const [errorImagen, setErrorImagen] = useState(false)
-
-  useEffect(() => {
-    setIndiceImagen(0)
-    setErrorImagen(false)
-  }, [product.id])
-
-  const nombreArchivo = nombresImagenes[indiceImagen]
-  const imagenSrc = errorImagen
-    ? PLACEHOLDER_ERROR
-    : nombreArchivo
-      ? `/assets/${nombreArchivo}`
-      : PLACEHOLDER
-
-  function cambiarImagen(nuevoIndice) {
-    setIndiceImagen(
-      (nuevoIndice + nombresImagenes.length) % nombresImagenes.length
-    )
-    setErrorImagen(false)
+  // Evita que los botones internos disparen la apertura del detalle
+  const stop = (fn) => (e) => {
+    e.stopPropagation()
+    fn()
   }
 
   const outOfStock = product.stock === 0
@@ -65,23 +35,26 @@ export default function ProductCard({ product, quantityInCart, onAdd }) {
   const canAdd = product.stock > 0 && !atLimit
 
   return (
-    <article className="group flex flex-col bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 hover:border-stone-300 dark:hover:border-stone-700 transition-all duration-200">
+    <article
+      onClick={() => onSelect(product)}
+      className="group cursor-pointer flex flex-col bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 hover:border-stone-300 dark:hover:border-stone-700 transition-all duration-200"
+    >
       {/* Imagen principal y adicionales */}
       <div className="relative overflow-hidden bg-cream-200 dark:bg-stone-800 aspect-[4/5]">
         <img
-          src={imagenSrc}
+          src={src}
           alt={product.nombre}
           className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
           loading="lazy"
-          onError={() => setErrorImagen(true)}
+          onError={onError}
         />
 
-        {nombresImagenes.length > 1 && (
+        {names.length > 1 && (
           <>
             <button
               type="button"
               aria-label="Imagen anterior"
-              onClick={() => cambiarImagen(indiceImagen - 1)}
+              onClick={stop(() => go(index - 1))}
               className="absolute left-2 top-1/2 -translate-y-1/2 rounded-full bg-black/60 px-2 py-1 text-white hover:bg-black/80"
             >
               ‹
@@ -90,14 +63,14 @@ export default function ProductCard({ product, quantityInCart, onAdd }) {
             <button
               type="button"
               aria-label="Imagen siguiente"
-              onClick={() => cambiarImagen(indiceImagen + 1)}
+              onClick={stop(() => go(index + 1))}
               className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full bg-black/60 px-2 py-1 text-white hover:bg-black/80"
             >
               ›
             </button>
 
             <div className="absolute bottom-2 left-1/2 -translate-x-1/2 rounded-full bg-black/60 px-2 py-1 text-[10px] text-white">
-              {indiceImagen + 1} / {nombresImagenes.length}
+              {index + 1} / {names.length}
             </div>
           </>
         )}
@@ -120,11 +93,15 @@ export default function ProductCard({ product, quantityInCart, onAdd }) {
         <div>
           <p className="badge-category mb-1">{product.categoria}</p>
 
+          {/* El botón no tiene onClick propio: el click sube al <article>.
+              Sirve para que se pueda abrir el detalle con el teclado. */}
           <h3
-            className="text-sm sm:text-[0.9375rem] font-medium text-stone-800 dark:text-stone-100 leading-snug line-clamp-1"
+            className="text-sm sm:text-[0.9375rem] font-medium text-stone-800 dark:text-stone-100 leading-snug"
             title={product.nombre}
           >
-            {product.nombre}
+            <button type="button" className="block w-full text-left line-clamp-1">
+              {product.nombre}
+            </button>
           </h3>
 
           {product.descripcion && (
@@ -145,7 +122,7 @@ export default function ProductCard({ product, quantityInCart, onAdd }) {
 
           <button
             id={`add-to-cart-${product.id}`}
-            onClick={() => onAdd(product)}
+            onClick={stop(() => onAdd(product))}
             disabled={!canAdd}
             aria-label={
               outOfStock
@@ -154,10 +131,11 @@ export default function ProductCard({ product, quantityInCart, onAdd }) {
                   ? 'Límite de stock alcanzado'
                   : `Agregar ${product.nombre} al carrito`
             }
-            className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium transition-all duration-150 ${canAdd
+            className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium transition-all duration-150 ${
+              canAdd
                 ? 'btn-primary px-3 py-1.5 text-xs'
                 : 'bg-stone-100 dark:bg-stone-800 text-stone-400 dark:text-stone-600 cursor-not-allowed'
-              }`}
+            }`}
           >
             <i className="fa-solid fa-plus text-[10px]" />
             <span className="hidden xs:inline">
