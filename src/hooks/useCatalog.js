@@ -7,6 +7,7 @@ import {
 import { OrderError, submitOrder } from '../lib/orderApi'
 import { enviarComprobante } from '../lib/telegram'
 
+const SHIPPING_NAME = 'envio'
 const DEFAULT_CATEGORIES = ['Todas', 'Difusores de Varillas', 'Spray textiles', 'Velas']
 
 /**
@@ -23,9 +24,15 @@ export function useCatalog(addToast) {
   const didInit = useRef(false)
 
   // ---- Productos y categorías ------------------------------------------
+  const isShipping = (p) => p.nombre?.trim().toLowerCase() === SHIPPING_NAME
+
+  const [shipping, setShipping] = useState(null)
+
   const applyProducts = useCallback((list) => {
-    setProducts(list)
-    const dynamicCats = [...new Set(list.map((p) => p.categoria))].filter(Boolean)
+    const visible = list.filter((p) => !isShipping(p))
+    setShipping(list.find(isShipping) ?? null)
+    setProducts(visible)
+    const dynamicCats = [...new Set(visible.map((p) => p.categoria))].filter(Boolean)
     setCategories(['Todas', ...dynamicCats])
   }, [])
 
@@ -193,5 +200,6 @@ export function useCatalog(addToast) {
     supabaseConnected,
     isSubmitting,
     processOrder,
+    shipping,
   }
 }

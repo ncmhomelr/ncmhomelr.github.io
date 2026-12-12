@@ -7,6 +7,8 @@ export default function CartDrawer({
   cart,
   totalCartItems,
   cartSubtotal,
+  shippingCost,
+  orderTotal,
   onUpdateQuantity,
   onRemove,
   onCheckout,
@@ -129,9 +131,15 @@ export default function CartDrawer({
                 <span className="text-xs text-stone-500 dark:text-stone-400">Subtotal</span>
                 <span className="text-xs text-stone-500 dark:text-stone-400 tabular-nums">{formatCurrency(cartSubtotal)}</span>
               </div>
+              {shippingCost > 0 && (
+                <div className="flex justify-between items-baseline">
+                  <span className="text-xs text-stone-500 dark:text-stone-400">Envío</span>
+                  <span className="text-xs text-stone-500 dark:text-stone-400 tabular-nums">{formatCurrency(shippingCost)}</span>
+                </div>
+              )}
               <div className="flex justify-between items-baseline pt-2 border-t border-stone-100 dark:border-stone-800">
                 <span className="text-sm font-semibold text-stone-800 dark:text-stone-100">Total</span>
-                <span className="text-base font-bold text-stone-900 dark:text-stone-50 tabular-nums">{formatCurrency(cartSubtotal)}</span>
+                <span className="text-base font-bold text-stone-900 dark:text-stone-50 tabular-nums">{formatCurrency(orderTotal)}</span>
               </div>
 
               <button

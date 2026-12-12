@@ -38,9 +38,9 @@ export default function ProductDetail({ product, quantityInCart, onAdd, onClose 
         <i className="fa-solid fa-xmark" />
       </button>
 
-      <div className="md:grid md:grid-cols-2 min-h-full">
+      <div className="md:grid md:grid-cols-[40%_60%] min-h-full">
         {/* Galería */}
-        <div className="flex flex-col h-[55vh] md:h-screen md:sticky md:top-0 bg-cream-200 dark:bg-stone-800">
+        <div className="flex flex-col h-[55vh] md:h-screen md:sticky md:top-0 bg-cream-200 dark:bg-stone-800 pt-6">
           <div className="relative flex-1 min-h-0">
             <img
               src={src}
@@ -93,7 +93,7 @@ export default function ProductDetail({ product, quantityInCart, onAdd, onClose 
         </div>
 
         {/* Información */}
-        <div className="flex flex-col justify-center gap-6 p-6 sm:p-10 lg:p-16 max-w-xl">
+        <div className="flex flex-col justify-center gap-6 p-6 sm:p-10 lg:p-16">
           <div>
             <p className="badge-category mb-2">{product.categoria}</p>
             <h2 className="font-editorial text-2xl sm:text-3xl font-semibold text-stone-800 dark:text-stone-100 tracking-tight">

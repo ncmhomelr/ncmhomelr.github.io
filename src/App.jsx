@@ -32,6 +32,9 @@ export default function App() {
   const [selectedProductId, setSelectedProductId] = useState(null)
   const selectedProduct = catalog.products.find((p) => p.id === selectedProductId)
 
+  // producto costo envio
+  const shippingCost = cart.cart.length > 0 ? Number(catalog.shipping?.precio ?? 0) : 0
+  const orderTotal = cart.cartSubtotal + shippingCost
 
   // Formulario de checkout
   const [customer, setCustomer] = useState(EMPTY_CUSTOMER)
@@ -110,7 +113,7 @@ export default function App() {
 
       <MobileCartBar
         totalCartItems={cart.totalCartItems}
-        cartSubtotal={cart.cartSubtotal}
+        cartSubtotal={orderTotal}
         onOpenCart={() => setIsCartOpen(true)}
       />
 
@@ -120,6 +123,8 @@ export default function App() {
         cart={cart.cart}
         totalCartItems={cart.totalCartItems}
         cartSubtotal={cart.cartSubtotal}
+        shippingCost={shippingCost}
+        orderTotal={orderTotal}
         onUpdateQuantity={cart.updateQuantity}
         onRemove={cart.removeFromCart}
         onCheckout={openCheckoutModal}
@@ -135,7 +140,7 @@ export default function App() {
         receipt={receipt}
         onReceiptChange={setReceipt}
         totalCartItems={cart.totalCartItems}
-        cartSubtotal={cart.cartSubtotal}
+        cartSubtotal={orderTotal}
         isSubmitting={catalog.isSubmitting}
         onSubmit={handleSubmitOrder}
       />
